@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:3000
+
+### Health (non protégé)
+GET {{baseUrl}}/health
+
+
+### GET /api/echo (OK avec Basic Auth)
+# @name getEchoOk
+GET {{baseUrl}}/api/echo?nom=Nolan&prenom=Christopher&year=2014
+Authorization: Basic YWRtaW46cGFzc3dvcmQ=
+
+
+### POST /api/echo (OK avec Basic Auth)
+# @name postEchoOk
+POST {{baseUrl}}/api/echo
+Authorization: Basic YWRtaW46cGFzc3dvcmQ=
+Content-Type: application/json
+
+{
+  "hello": "world",
+  "directors": ["Nolan", "Villeneuve"],
+  "count": 2
+}
+
+
+### GET /api/echo (DOIT être 401 sans auth) + test
+# @name getEchoUnauthorized
+GET {{baseUrl}}/api/echo?test=401
+
+> {%
+  client.test("Doit retourner 401 sans authentification", function () {
+    client.assert(response.status === 401, "Status attendu: 401");
+  });
+%}
+
+
+### GET /api/echo (DOIT être 401 avec mauvais mdp) + test
+# @name getEchoBadAuth
+GET {{baseUrl}}/api/echo?test=bad-auth
+Authorization: Basic YWRtaW46d3Jvbmc=
+
+> {%
+  client.test("Doit retourner 401 si mauvais identifiants", function () {
+    client.assert(response.status === 401, "Status attendu: 401");
+  });
+%}
